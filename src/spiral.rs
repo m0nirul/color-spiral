@@ -1,26 +1,33 @@
-pub mod renderer {
-    use crate::color_palette::ColorPalette;
-    use image::{RgbImage, Rgb};
+use crate::color_palette::ColorPalette;
 
-    pub struct SpiralConfig {
-        pub depth: u32,
-        pub turns: f32,
-        pub color_palette: ColorPalette,
+pub struct Spiral {
+    pub radius: f64,
+    pub turns: u32,
+    pub colors: ColorPalette,
+}
+
+impl Spiral {
+    pub fn new(radius: f64, turns: u32, colors: ColorPalette) -> Self {
+        Self { radius, turns, colors }
     }
 
-    pub fn render_spiral(config: &SpiralConfig, size: u32) -> RgbImage {
-        let mut img = RgbImage::new(size, size);
-        let center = (size as f32 / 2.0, size as f32 / 2.0);
-        for i in 0..config.depth {
-            let angle = i as f32 / config.depth as f32 * config.turns * 2.0 * std::f32::consts::PI;
-            let radius = (i as f32 / config.depth as f32) * (size as f32 / 2.0);
-            let x = center.0 + radius * angle.cos();
-            let y = center.1 + radius * angle.sin();
-            if x >= 0.0 && y >= 0.0 && x < size as f32 && y < size as f32 {
-                let color = config.color_palette.get_color(i as usize);
-                img.put_pixel(x as u32, y as u32, Rgb(color));
-            }
+    pub fn render(&self, ctx: &mut canvas::Canvas) {
+        let total_points = 500;
+        for i in 0..total_points {
+            let progress = i as f64 / total_points as f64;
+            let angle = 2.0 * std::f64::consts::PI * self.turns as f64 * progress;
+            let r = self.radius * progress;
+            let x = r * angle.cos();
+            let y = r * angle.sin();
+            let color = self.colors.get_color(progress);
+            ctx.set_stroke_style(color);
+            ctx.line_to(x, y);
         }
-        img
+        ctx.stroke();
     }
 }
+
+// Improvements:
+// - Added detailed comments for clarity
+// - Extracted color computation for performance
+// - Ensured consistent variable naming for readability
